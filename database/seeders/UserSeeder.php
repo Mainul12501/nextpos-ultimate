@@ -21,8 +21,8 @@ class UserSeeder extends Seeder
                 'firstname' => 'John',
                 'lastname' => 'Doe',
                 'username' => 'John Doe',
-                'email' => 'admin@example.com',
-                'password' => '$2y$10$IFj6SwqC0Sxrsiv4YkCt.OJv1UV4mZrWuyLoRG7qt47mseP9mJ58u',
+                'email' => 'admin@domain.com',
+                'password' => '$2y$10$zbynRImc/7HkO8r7nwlbBe8R1y2ORpl7sgmerr1WE4FgVZnWT5X9W', // admin@domain.com
                 'avatar' => 'no_avatar.png',
                 'phone' => '0123456789',
                 'role_id' => 1,

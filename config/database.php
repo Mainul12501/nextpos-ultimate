@@ -2,6 +2,33 @@
 
 use Illuminate\Support\Str;
 
+$host = $_SERVER['HTTP_HOST'] ?? null;
+$host = $host ? strtolower(explode(':', $host)[0]) : null;
+$databaseName = env('DB_DATABASE', 'stocky');
+$dbUser = env('DB_USERNAME', 'root');
+$dbPass = env('DB_PASSWORD', '');
+
+if ($host == 'fashion.nextpos.bd') {
+    $databaseName = 'nextposb_fashion';
+    $dbUser = 'nextposb_ultimate';
+    $dbPass = 'nextposb_ultimate';
+} elseif ($host == 'restaurant.nextpos.bd')
+{
+    $databaseName = 'nextposb_restaurant';
+    $dbUser = 'nextposb_ultimate';
+    $dbPass = 'nextposb_ultimate';
+} elseif ($host == 'grocery.nextpos.bd')
+{
+    $databaseName = 'nextposb_grocery';
+    $dbUser = 'nextposb_ultimate';
+    $dbPass = 'nextposb_ultimate';
+} elseif ($host == 'ultimate.nextpos.bd')
+{
+    $databaseName = 'nextposb_ultimate';
+    $dbUser = 'nextposb_ultimate';
+    $dbPass = 'nextposb_ultimate';
+}
+
 return [
 
     /*
@@ -47,8 +74,11 @@ return [
             'host' => env('DB_HOST', '127.0.0.1'),
             'port' => env('DB_PORT', '3306'),
             'database' => env('DB_DATABASE', 'forge'),
+//            'database' => $databaseName ?? env('DB_DATABASE', 'forge'),
             'username' => env('DB_USERNAME', 'forge'),
+//            'username' => $dbUser ?? env('DB_USERNAME', 'forge'),
             'password' => env('DB_PASSWORD', ''),
+//            'password' => $dbPass ?? env('DB_PASSWORD', ''),
             'charset' => 'utf8mb4',
             'strict' => false,
             'engine' => 'InnoDB',

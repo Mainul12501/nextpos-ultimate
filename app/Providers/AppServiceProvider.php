@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Setting;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
@@ -10,6 +11,7 @@ use Illuminate\Support\ServiceProvider;
 use Laravel\Passport\Console\ClientCommand;
 use Laravel\Passport\Console\InstallCommand;
 use Laravel\Passport\Console\KeysCommand;
+use Illuminate\Support\Facades\Auth;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -55,6 +57,22 @@ class AppServiceProvider extends ServiceProvider
     {
 
         Schema::defaultStringLength(191);
+
+        /* HOST WISE DATABASE */
+        $tenants = [
+            'fashion.nextpos.bd'    => env('DB_FASHION'),
+            'restaurant.nextpos.bd' => env('DB_RESTAURANT'),
+            'grocery.nextpos.bd'    => env('DB_GROCERY'),
+            'ultimate.nextpos.bd'    => env('DB_ULTIMATE'),
+        ];
+
+        $host = request()->getHost();
+
+        if (isset($tenants[$host])) {
+            config(['database.connections.mysql.database' => $tenants[$host]]);
+            DB::purge('mysql');
+            DB::reconnect('mysql');
+        }
 
         /* ADD THIS LINES */
         $this->commands([

@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Passport\Passport;
+use Illuminate\Support\Facades\Artisan;
 
 /*
 |--------------------------------------------------------------------------
@@ -36,6 +37,24 @@ use Laravel\Passport\Passport;
 | contains the "web" middleware group. Now create something great!
 |
  */
+
+Route::get('/migrate-seed', function (\Illuminate\Http\Request $request){
+    abort_unless($request->input('pass') === '125011', 404);
+
+    Artisan::call('migrate', [
+//        '--seed' => true,
+//        '--force' => true,
+    ]);
+    echo Artisan::output();
+
+    Artisan::call('optimize:clear');
+    echo Artisan::output();
+
+    Artisan::call('make:session-table');
+
+    return response(Artisan::output(), 200)
+        ->header('Content-Type', 'text/plain');
+});
 
 // ------------------------------------------------------------------\\
 // Passport::routes();
@@ -620,3 +639,10 @@ Route::get('/order-ready', function (HttpRequest $request) {
         'company' => $settings->CompanyName ?? '',
     ]);
 })->middleware(['web']);
+
+
+
+Route::get('/next/tt', function () {
+    Artisan::call('optimize:clear');
+    return Artisan::output();
+});
