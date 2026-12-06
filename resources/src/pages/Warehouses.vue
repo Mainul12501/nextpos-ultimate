@@ -9,6 +9,19 @@
       </template>
     </PageHeader>
 
+    <!-- Site-wide switch stored in crm_settings.hide_ecommerce_pages; what it
+         hides is listed in config/ecommerceHidden.js. -->
+    <a-card size="small" style="margin-bottom: 16px">
+      <a-space>
+        <a-switch
+          :checked="hideEcommerce"
+          :loading="hideEcommerceSaving"
+          @change="saveHideEcommerce"
+        />
+        <span style="font-weight: 500">Hide e-commerce pages</span>
+      </a-space>
+    </a-card>
+
     <a-tabs v-model:activeKey="tab">
       <!-- ================= Warehouses ================= -->
       <a-tab-pane key="warehouses" :tab="$t('Warehouses')">
@@ -210,6 +223,32 @@ import http from '../lib/http';
 const { t } = useI18n();
 const auth = useAuthStore();
 const tab = ref('warehouses');
+
+/* ------------------------------------------- "Hide e-commerce pages" switch */
+const hideEcommerce = ref(auth.hideEcommerce);
+const hideEcommerceSaving = ref(false);
+
+async function saveHideEcommerce(checked) {
+  hideEcommerceSaving.value = true;
+  try {
+    const res = await http.post('warehouses/hide_ecommerce_pages', { hide_ecommerce_pages: checked });
+    hideEcommerce.value = !!res.hide_ecommerce_pages;
+    // Refresh the auth payload so the sidebar and route guard update in place.
+    await auth.reload();
+    message.success(t('Successfully_Updated', 'Saved'));
+  } catch (e) {
+    message.error(t('InvalidData', 'Could not save'));
+  } finally {
+    hideEcommerceSaving.value = false;
+  }
+}
+
+onMounted(async () => {
+  try {
+    const res = await http.get('warehouses/hide_ecommerce_pages');
+    hideEcommerce.value = !!res.hide_ecommerce_pages;
+  } catch (e) { /* keep the value from the auth payload */ }
+});
 
 /* ------------------------------------------------------------ warehouses */
 const crud = useCrudTable('warehouses', { rowsKey: 'warehouses' });

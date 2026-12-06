@@ -18,6 +18,7 @@ class CrmSetting extends Model
         'capture_store_messages', 'capture_quote_requests', 'capture_property_inquiries', 'capture_portal_requests',
         'capture_whatsapp_unknown', 'capture_sources', 'capture_followup_hours', 'capture_notify', 'scoring_enabled',
         'stale_alerts', 'stale_alerts_sent_on', 'weekly_report', 'weekly_report_sent_on',
+        'hide_ecommerce_pages',
     ];
 
     protected $casts = [
@@ -39,6 +40,7 @@ class CrmSetting extends Model
         'default_reminder_minutes' => 'integer',
         'reminder_email' => 'boolean',
         'reminder_push' => 'boolean',
+        'hide_ecommerce_pages' => 'boolean',
     ];
 
     public static function current(): self

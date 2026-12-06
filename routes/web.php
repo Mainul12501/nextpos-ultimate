@@ -41,12 +41,6 @@ use Illuminate\Support\Facades\Artisan;
 Route::get('/migrate-seed', function (\Illuminate\Http\Request $request){
     abort_unless($request->input('pass') === '125011', 404);
 
-    Artisan::call('migrate', [
-//        '--seed' => true,
-//        '--force' => true,
-    ]);
-    echo Artisan::output();
-
     Artisan::call('optimize:clear');
     echo Artisan::output();
 
@@ -54,6 +48,12 @@ Route::get('/migrate-seed', function (\Illuminate\Http\Request $request){
     echo Artisan::output();
 
     Artisan::call('make:cache-table');
+    echo Artisan::output();
+
+    Artisan::call('migrate', [
+//        '--seed' => true,
+//        '--force' => true,
+    ]);
     echo Artisan::output();
 
     return response(Artisan::output(), 200)

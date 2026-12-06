@@ -4,6 +4,8 @@ import { i18n, t } from '../i18n';
 import { useAuthStore } from '../stores/auth';
 import { moduleKeyForPath } from '../config/modules';
 import { start as progressStart, done as progressDone } from '../lib/progress';
+import { requestPagePasscode } from '../lib/pagePasscode';
+import { isPathHidden } from '../config/ecommerceHidden';
 // The shell is needed on every page, so it stays in the entry bundle.
 import AdminLayout from '../layouts/AdminLayout.vue';
 
@@ -476,7 +478,7 @@ const routes = [
             { path: 'units', name: 'units', component: Units, meta: { title: 'Units', titleKey: 'Page_Units', permission: 'unit' } },
             { path: 'size-guides', name: 'size-guides', component: SizeGuides, meta: { title: 'Size Guides', titleKey: 'Size_Guides', permission: 'size_guides' } },
             { path: 'currencies', name: 'currencies', component: Currencies, meta: { title: 'Currencies', titleKey: 'Page_Currencies', permission: 'currency' } },
-            { path: 'warehouses', name: 'warehouses', component: Warehouses, meta: { title: 'Warehouses', titleKey: 'Promo_Warehouses', permission: 'warehouse' } },
+            { path: 'warehouses', name: 'warehouses', component: Warehouses, meta: { title: 'Warehouses', titleKey: 'Promo_Warehouses', permission: 'warehouse', passcode: true } },
             // Reports
             { path: 'reports/dead-stock', name: 'dead-stock-report', component: DeadStockReport, meta: { title: 'Dead Stock Report', titleKey: 'Dead_Stock_Report', permission: 'Dead_Stock_Report' } },
             { path: 'reports/zero-sales', name: 'zero-sales-report', component: ZeroSalesReport, meta: { title: 'Zero Sales Products', titleKey: 'Page_Zero_Sales_Products', permission: 'zeroSalesProducts' } },
@@ -986,7 +988,15 @@ export function applyTitle(to = router.currentRoute.value) {
 // Language switch: retitle the current tab.
 watch(() => i18n.global.locale.value, () => applyTitle());
 
-router.beforeEach(async to => {
+let pendingLockedPath = null;
+router.isReady().then(() => {
+    if (!pendingLockedPath) return;
+    const path = pendingLockedPath;
+    pendingLockedPath = null;
+    router.push(path);
+});
+
+router.beforeEach(async (to, from) => {
     progressStart();
     applyTitle(to);
     if (to.meta.skipAuth) return true;
@@ -1007,6 +1017,24 @@ router.beforeEach(async to => {
     const moduleKey = moduleKeyForPath(to.path);
     if (moduleKey && !auth.moduleEnabled(moduleKey)) {
         return { name: 'not-found' };
+    }
+    // Warehouses page → "Hide e-commerce pages" (config/ecommerceHidden.js).
+    if (isPathHidden(auth.hideEcommerce, to.path)) {
+        return { name: 'not-found' };
+    }
+    // Password-locked pages (meta.passcode). Asked on every visit; staying on
+    // the same page (query/hash changes) doesn't ask again.
+    if (to.meta.passcode && from.name !== to.name) {
+        // Fresh page load: main.js mounts the app only after the first
+        // navigation resolves, so the dialog can't show yet. Land on the
+        // dashboard and re-open the locked page once the app is ready.
+        if (!from.matched.length) {
+            pendingLockedPath = to.fullPath;
+            return '/';
+        }
+        const title = to.meta.titleKey ? t(to.meta.titleKey, to.meta.title) : to.meta.title;
+        const ok = await requestPagePasscode(title);
+        if (!ok) return false; // cancelled: stay on the current page
     }
     return true;
 });

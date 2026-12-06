@@ -1484,6 +1484,10 @@ Route::middleware(['auth:api', 'Is_Active', 'request.safety', 'token.timeout'])-
 
     // Multipart edit (branch logo upload): a multipart PUT is not parsed by
     // PHP, so the SPA POSTs here with _method=put.
+    // "Hide e-commerce pages" switch (crm_settings.hide_ecommerce_pages), shown
+    // only on the Warehouses page. Registered before the resource route.
+    Route::get('warehouses/hide_ecommerce_pages', 'WarehouseController@getHideEcommercePages');
+    Route::post('warehouses/hide_ecommerce_pages', 'WarehouseController@setHideEcommercePages');
     Route::post('warehouses/{id}', 'WarehouseController@update')->where('id', '[0-9]+');
     Route::resource('warehouses', 'WarehouseController');
     Route::post('warehouses/delete/by_selection', 'WarehouseController@delete_by_selection');

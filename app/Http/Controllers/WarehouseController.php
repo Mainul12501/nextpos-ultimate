@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CrmSetting;
 use App\Models\Product;
 use App\Models\product_warehouse;
 use App\Models\ProductVariant;
@@ -52,6 +53,33 @@ class WarehouseController extends Controller
         return response()->json([
             'warehouses' => $warehouses,
             'totalRows' => $totalRows,
+        ]);
+    }
+
+    // ----------- "Hide e-commerce pages" switch (crm_settings) --------------\\
+
+    public function getHideEcommercePages(Request $request)
+    {
+        $this->authorizeForUser($request->user('api'), 'view', Warehouse::class);
+
+        return response()->json([
+            'hide_ecommerce_pages' => (bool) CrmSetting::current()->hide_ecommerce_pages,
+        ]);
+    }
+
+    public function setHideEcommercePages(Request $request)
+    {
+        $this->authorizeForUser($request->user('api'), 'update', Warehouse::class);
+
+        $request->validate(['hide_ecommerce_pages' => 'required|boolean']);
+
+        $setting = CrmSetting::current();
+        $setting->hide_ecommerce_pages = $request->boolean('hide_ecommerce_pages');
+        $setting->save();
+
+        return response()->json([
+            'success' => true,
+            'hide_ecommerce_pages' => (bool) $setting->hide_ecommerce_pages,
         ]);
     }
 

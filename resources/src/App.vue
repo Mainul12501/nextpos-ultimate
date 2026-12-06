@@ -1,6 +1,7 @@
 <template>
   <a-config-provider :theme="theme" :direction="ui.direction" :locale="antLocale">
     <router-view />
+    <PagePasscodeDialog />
   </a-config-provider>
 </template>
 
@@ -13,6 +14,7 @@ import esES from 'ant-design-vue/es/locale/es_ES';
 import arEG from 'ant-design-vue/es/locale/ar_EG';
 import { useUiStore } from './stores/ui';
 import { applyPrimaryVars } from './lib/primaryColor';
+import PagePasscodeDialog from './components/PagePasscodeDialog.vue';
 
 const ui = useUiStore();
 ui.initTheme();

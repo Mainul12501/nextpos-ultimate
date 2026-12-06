@@ -104,6 +104,15 @@ class UserController extends BaseController
         ]);
     }
 
+    private function hideEcommercePages(): bool
+    {
+        try {
+            return (bool) \App\Models\CrmSetting::query()->orderBy('id')->value('hide_ecommerce_pages');
+        } catch (\Throwable $e) {
+            return false; // column not migrated yet on this database
+        }
+    }
+
     // ------------- GET USER Auth ---------\\
 
     public function GetUserAuth(Request $request)
@@ -151,6 +160,9 @@ class UserController extends BaseController
             'module_flags' => ($settings && $settings->module_flags)
                 ? json_decode($settings->module_flags, true)
                 : null,
+            // Warehouses page switch: hides the e-commerce menus/pages listed
+            // in the SPA's config/ecommerceHidden.js.
+            'hide_ecommerce_pages' => $this->hideEcommercePages(),
             // Global export defaults for list/report exports (null = built-in
             // defaults in the SPA's exporters lib).
             'export_settings' => ($settings && $settings->export_settings)

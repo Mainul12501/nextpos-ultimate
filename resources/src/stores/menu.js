@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import { MENU } from '../config/menu';
 import { applyMenuOrder } from '../lib/menuOrder';
 import { useAuthStore } from './auth';
+import { isMenuEntryHidden } from '../config/ecommerceHidden';
 
 /**
  * The navigation actually rendered by the sidebars: the default MENU arranged
@@ -32,6 +33,8 @@ export const useMenuStore = defineStore('menu', {
             // dropped too, so no sidebar layout shows an empty group.
             const dropDisabled = entries => entries
                 .filter(entry => auth.moduleEnabled(entry.key))
+                // Warehouses page → "Hide e-commerce pages" (config/ecommerceHidden.js).
+                .filter(entry => !isMenuEntryHidden(auth.hideEcommerce, entry))
                 .map(entry => (entry.children
                     ? { ...entry, children: dropDisabled(entry.children) }
                     : entry))

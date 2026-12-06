@@ -58,6 +58,8 @@ export const useAuthStore = defineStore('auth', {
         // Admin module toggles (System Settings → Modules). Null map or a
         // missing key = module enabled, so fresh installs show everything.
         moduleEnabled: s => key => isModuleEnabled(s.user && s.user.module_flags, key),
+        // Warehouses page switch (crm_settings.hide_ecommerce_pages).
+        hideEcommerce: s => !!(s.user && s.user.hide_ecommerce_pages),
         // Global export defaults (System Settings → Export). Missing keys keep
         // the historical behavior: full data, totals on, landscape, plain names.
         exportSettings: s => ({

@@ -986,7 +986,8 @@ export const MENU = [
         children: [
             { label: 'SystemSettings', to: '/app/settings/System_settings', permissions: ['setting_system'] },
             { label: 'update_settings', to: '/app/settings/update_settings', permissions: ['update_settings'] },
-            { label: 'Warehouses', to: '/app/settings/Warehouses', permissions: ['warehouse'] },
+            // Hidden for now — page still reachable at /next/warehouses. Uncomment to show again.
+            // { label: 'Warehouses', to: '/app/settings/Warehouses', permissions: ['warehouse'] },
             { label: 'Modules', to: '/app/settings/business_modules', permissions: ['business_modules', 'setting_system'] },
             { label: 'Zatca_E_Invoicing', to: '/app/settings/zatca_settings', permissions: ['zatca_settings'] },
             { label: 'Dynamic_Appearance', to: '/app/settings/appearance_settings', permissions: ['appearance_settings'] },
