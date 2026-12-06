@@ -19,7 +19,7 @@ class BackupController extends Controller
 
         $data = [];
         $id = 0;
-        foreach (glob(storage_path().'/app/public/backup/*') as $filename) {
+        foreach (glob(tenant_backup_path().'/*') as $filename) {
             $item['id'] = $id += 1;
             $item['date'] = basename($filename);
             $size = $this->formatSizeUnits(filesize($filename));
@@ -81,7 +81,7 @@ class BackupController extends Controller
         // Local backup remains the primary destination; cloud upload is optional and additive.
         $cloud = null;
         try {
-            $dir = storage_path().'/app/public/backup';
+            $dir = tenant_backup_path();
             
             // Ensure directory exists
             if (!is_dir($dir)) {
@@ -172,11 +172,11 @@ class BackupController extends Controller
 
         $this->authorizeForUser($request->user('api'), 'backup', User::class);
 
-        foreach (glob(storage_path().'/app/public/backup/*') as $filename) {
-            $path = storage_path().'/app/public/backup/'.basename($name);
-            if (file_exists($path)) {
-                @unlink($path);
-            }
+        // tenant_backup_path() basename()s the name, so only a file inside
+        // this tenant's own backup folder can ever be deleted.
+        $path = tenant_backup_path($name);
+        if (is_file($path)) {
+            @unlink($path);
         }
     }
 

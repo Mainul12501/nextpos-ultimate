@@ -51,6 +51,10 @@ Route::get('/migrate-seed', function (\Illuminate\Http\Request $request){
     echo Artisan::output();
 
     Artisan::call('make:session-table');
+    echo Artisan::output();
+
+    Artisan::call('make:cache-table');
+    echo Artisan::output();
 
     return response(Artisan::output(), 200)
         ->header('Content-Type', 'text/plain');

@@ -39,10 +39,9 @@ class DatabaseBackUp extends Command
      */
     public function handle()
     {
-        $backupDir = storage_path().'/app/public/backup';
-        if (!is_dir($backupDir)) {
-            @mkdir($backupDir, 0755, true);
-        }
+        // Per-tenant folder (storage/app/backups/<tenant>), outside the public
+        // disk; the cleanup below therefore only touches this tenant's files.
+        $backupDir = tenant_backup_path();
 
         foreach (glob($backupDir.'/*') as $filename) {
             $path = $backupDir.'/'.basename($filename);

@@ -34,6 +34,8 @@ class AppServiceProvider extends ServiceProvider
         // file but never regenerates the composer autoloader, so require it
         // here too (function_exists()-guarded, double load is a no-op).
         require_once app_path('Support/variant_options.php');
+        // tenant_key() / tenant_backup_path(): per-tenant disk locations.
+        require_once app_path('Support/tenant.php');
 
         // Wholesale Pricing by Quantity: one instance per request so the
         // toggle lookup and the tier ladders are queried once, no matter how

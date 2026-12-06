@@ -739,7 +739,9 @@ class AutoUpdateController extends Controller
 
     private function createApplicationBackupZip(): string
     {
-        $backupDir = storage_path('app/public/backup');
+        // Code backup is shared by all tenants (one codebase), so it lives in
+        // its own non-public folder rather than in any tenant's DB backups.
+        $backupDir = storage_path('app/backups/_app');
         if (! File::exists($backupDir)) {
             File::makeDirectory($backupDir, 0755, true);
         }
@@ -758,6 +760,7 @@ class AutoUpdateController extends Controller
         $excludePaths = [
             'storage/app/updates',
             'storage/app/public/backup',
+            'storage/app/backups',
         ];
 
         $normalize = function (string $path): string {
@@ -999,7 +1002,7 @@ class AutoUpdateController extends Controller
 
     private function findLatestDatabaseBackup(): ?string
     {
-        $dir = storage_path('app/public/backup');
+        $dir = tenant_backup_path();
         if (! File::exists($dir)) {
             return null;
         }

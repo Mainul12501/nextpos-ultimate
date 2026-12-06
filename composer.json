@@ -59,7 +59,7 @@
             "Database\\Seeders\\": "database/seeders/",
             "Database\\Factories\\": "database/factories/"
         },
-        "files": ["app/Support/store_settings.php", "app/Support/product_images.php", "app/Support/translations.php", "app/Support/variant_options.php"]
+        "files": ["app/Support/store_settings.php", "app/Support/product_images.php", "app/Support/translations.php", "app/Support/variant_options.php", "app/Support/tenant.php"]
     },
     "autoload-dev": {
         "psr-4": {

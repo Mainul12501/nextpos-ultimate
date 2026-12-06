@@ -150,6 +150,8 @@ class UpdaterPaths
             // legacy updater working dirs
             'storage/app/updates',
             'storage/app/public/backup',
+            // per-tenant DB dumps + shared code zip (see tenant_backup_path())
+            'storage/app/backups',
             'node_modules',
             '.git',
         ])));
