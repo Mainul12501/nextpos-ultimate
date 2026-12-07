@@ -643,10 +643,3 @@ Route::get('/order-ready', function (HttpRequest $request) {
         'company' => $settings->CompanyName ?? '',
     ]);
 })->middleware(['web']);
-
-
-
-Route::get('/next/tt', function () {
-    Artisan::call('optimize:clear');
-    return Artisan::output();
-});

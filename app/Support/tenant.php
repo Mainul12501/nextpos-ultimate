@@ -2,7 +2,7 @@
 
 /*
  * Multi-tenant helpers. One codebase serves several domains, each with its
- * own database (switched in AppServiceProvider::boot()). Anything kept on
+ * own database (switched in AppServiceProvider::register()). Anything kept on
  * disk per tenant must be namespaced by tenant_key() so tenants never see,
  * overwrite or delete each other's files.
  */

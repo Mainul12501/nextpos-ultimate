@@ -22,6 +22,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
+        // Host-wise database. TENANT_HOST selects the tenant for cron/artisan,
+        // which have no domain. Must use config(), not env(): env() returns
+        // null for .env values once the config is cached.
+        $host = strtolower(getenv('TENANT_HOST') ?: request()->getHost());
+        $tenant = config('tenants')[$host] ?? null;
+
+        if ($tenant) {
+            config(['database.connections.mysql.database' => $tenant['database']]);
+            DB::purge('mysql');
+        }
+
         // tdb() / locale_dir(), used by the guest Blade pages (login, password
         // reset). It is listed in composer.json's autoload.files too, but an
         // install that receives this file through an app update has not run
@@ -59,22 +70,6 @@ class AppServiceProvider extends ServiceProvider
     {
 
         Schema::defaultStringLength(191);
-
-        /* HOST WISE DATABASE */
-        $tenants = [
-            'fashion.nextpos.bd'    => env('DB_FASHION'),
-            'restaurant.nextpos.bd' => env('DB_RESTAURANT'),
-            'grocery.nextpos.bd'    => env('DB_GROCERY'),
-            'ultimate.nextpos.bd'    => env('DB_ULTIMATE'),
-        ];
-
-        $host = request()->getHost();
-
-        if (isset($tenants[$host])) {
-            config(['database.connections.mysql.database' => $tenants[$host]]);
-            DB::purge('mysql');
-            DB::reconnect('mysql');
-        }
 
         /* ADD THIS LINES */
         $this->commands([
